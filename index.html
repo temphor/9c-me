@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Миний Кодинг Замнал</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080f;
+    --surface: #0e0e1a;
+    --card: #12121e;
+    --accent: #9b59ff;
+    --accent2: #c084fc;
+    --accent3: #7c3aed;
+    --glow: #a855f7;
+    --text: #e2d9f3;
+    --muted: #6b5e8a;
+    --border: #1e1a2e;
+    --grad1: #4c1d95;
+    --grad2: #7c3aed;
+    --grad3: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(155,89,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155,89,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--grad1); top: -150px; left: -150px; animation-delay: 0s; }
+  .orb2 { width: 500px; height: 500px; background: var(--grad2); bottom: 50px; right: -150px; animation-delay: -5s; }
+  .orb3 { width: 350px; height: 350px; background: var(--grad3); top: 40%; left: 40%; animation-delay: -10s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 50px) scale(1.15); }
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+  /* NAME SCREEN */
+  #nameScreen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+  }
+
+  #nameScreen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(155,89,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155,89,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .ns-orb1 { position: absolute; width: 500px; height: 500px; background: var(--grad1); border-radius: 50%; filter: blur(100px); opacity: 0.2; top: -100px; left: -100px; }
+  .ns-orb2 { position: absolute; width: 400px; height: 400px; background: var(--grad3); border-radius: 50%; filter: blur(100px); opacity: 0.15; bottom: -100px; right: -100px; }
+
+  .ns-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .ns-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.3rem 1rem;
+  }
+
+  .ns-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--accent2), var(--accent), var(--grad3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .ns-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  .ns-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    padding: 1rem 1.25rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .ns-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(155,89,255,0.15);
+  }
+  .ns-input::placeholder { color: var(--muted); }
+
+  .ns-questions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ns-q-label {
+    font-size: 0.7rem;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .ns-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ns-radio {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--text);
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .ns-radio:hover { border-color: var(--accent); background: rgba(155,89,255,0.05); }
+  .ns-radio input[type="radio"] { accent-color: var(--accent); }
+  .ns-radio.selected { border-color: var(--accent); background: rgba(155,89,255,0.1); }
+
+  .ns-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--grad1), var(--grad2), var(--grad3));
+    border: none;
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: crosshair;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.3s, transform 0.2s;
+  }
+  .ns-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+  .ns-btn:active { transform: translateY(0); }
+
+  #mainContent { display: none; }
+
+  /* HERO */
+  header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: 6rem 0 4rem;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  h1 span.pur { color: var(--accent); }
+  h1 span.pur2 { color: var(--accent2); }
+  h1 span.pur3 {
+    background: linear-gradient(135deg, var(--accent2), var(--grad3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.9;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    animation: fadeUp 0.7s 0.3s ease both;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(var(--accent), transparent);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  section { padding: 6rem 0; position: relative; z-index: 1; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 3rem;
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .lang-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    animation: fadeUp 0.6s ease both;
+  }
+  .lang-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .lang-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(155,89,255,0.07), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .lang-card:hover::before { opacity: 1; }
+
+  .lang-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .lang-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .lang-duration {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .lang-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.9; }
+
+  .bar-wrap { margin-top: 1.5rem; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .bar-track { height: 3px; background: var(--border); position: relative; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bar-fill.lua { background: linear-gradient(90deg, var(--grad3), var(--accent2)); }
+
+  .achieve-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .achieve-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .achieve-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+
+  .achieve-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .achieve-num.alt {
+    background: linear-gradient(135deg, var(--accent2), #e879f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .achieve-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0.75rem 0 0.5rem;
+  }
+  .achieve-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.8; }
+
+  .achieve-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .project-feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .project-content { padding: 3rem; }
+  .project-visual {
+    background: linear-gradient(135deg, #0d0020, #1a0040, #2d0060);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-visual::before {
+    content: '';
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(155,89,255,0.2), transparent);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  .hub-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    line-height: 1.1;
+  }
+  .hub-logo span { color: var(--accent); }
+  .hub-sub { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); text-align: center; margin-top: 0.5rem; position: relative; z-index: 1; }
+
+  .project-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .p-stat { border-left: 2px solid var(--accent); padding-left: 1rem; }
+  .p-stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .p-stat-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .project-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    background: rgba(155,89,255,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .goals-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .goal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .goal-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+
+  .goal-icon { font-size: 1.4rem; margin-bottom: 1rem; }
+  .goal-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .goal-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.9; }
+
+  .progress-wrap { margin-top: 1.5rem; }
+  .progress-header { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .progress-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-bar {
+    height: 100%;
+    border-radius: 3px;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .progress-bar.money { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .progress-bar.members { background: linear-gradient(90deg, var(--grad3), #e879f9); }
+  .progress-bar.projects { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .progress-bar.skills { background: linear-gradient(90deg, var(--accent), var(--grad3)); }
+
+  .goal-milestone {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .milestone-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .milestone-dot.done { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .milestone-dot.pending { background: var(--border); border: 1px solid var(--muted); }
+
+  .divider { border: none; border-top: 1px solid var(--border); position: relative; z-index: 1; margin: 0; }
+
+  footer {
+    padding: 3rem 0;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-name { font-family: 'Unbounded', sans-serif; font-size: 1.1rem; font-weight: 900; }
+  .footer-note { font-size: 0.65rem; color: var(--muted); margin-top: 0.5rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 700px) {
+    .project-feature { grid-template-columns: 1fr; }
+    .project-visual { min-height: 200px; }
+    .goals-layout { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="nameScreen">
+  <div class="ns-orb1"></div>
+  <div class="ns-orb2"></div>
+  <div class="ns-inner">
+    <div class="ns-label">// Тавтай морил</div>
+    <div class="ns-title">Нэрээ оруулна уу</div>
+    <p class="ns-sub">Та зочилж байгаад баярлалаа. Нэрээ оруулаад зарим асуултад хариулна уу.</p>
+
+    <input class="ns-input" id="visitorName" type="text" placeholder="Таны нэр..." autocomplete="off" />
+
+    <div class="ns-questions">
+
+      <div>
+        <div class="ns-q-label">// Асуулт 1 — Хамгийн их гайхагдсан дэвшил аль вэ?</div>
+        <div class="ns-radio-group" id="q1">
+          <label class="ns-radio"><input type="radio" name="q1" value="$250 олсон"> $250 олсон хамгийн гайхамшиг</label>
+          <label class="ns-radio"><input type="radio" name="q1" value="50,000+ хэрэглэгч"> 50,000+ хүн ашигласан нь</label>
+          <label class="ns-radio"><input type="radio" name="q1" value="Rayz Hub"> Rayz Hub бүтээсэн нь</label>
+          <label class="ns-radio"><input type="radio" name="q1" value="42K нийгэмлэг"> 42,000 гишүүнтэй нийгэмлэг</label>
+        </div>
+      </div>
+
+      <div>
+        <div class="ns-q-label">// Асуулт 2 — Энэ хуудас танд таалагдаж байна уу?</div>
+        <div class="ns-radio-group" id="q2">
+          <label class="ns-radio"><input type="radio" name="q2" value="Маш их таалагдлаа"> Маш их таалагдлаа</label>
+          <label class="ns-radio"><input type="radio" name="q2" value="Дундаж байна"> Дундаж байна</label>
+          <label class="ns-radio"><input type="radio" name="q2" value="Сайжруулах хэрэгтэй"> Сайжруулах хэрэгтэй</label>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="ns-btn" onclick="enterSite()">Орж үзэх</button>
+  </div>
+</div>
+
+<div id="mainContent">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <header>
+    <div class="container">
+      <div class="tag">ок</div>
+      <h1>
+        Кодыг <span class="pur">gal2</span><br>
+        Болгодог <span class="pur2">code</span><br>
+        <span class="pur3">2024-аас хойш</span>
+      </h1>
+      <p class="hero-sub">
+        ooroo tosov ehluulj 2 jil code bichij baina.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">$250</div>
+          <div class="hero-stat-label">code-oos olson</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">50K+</div>
+          <div class="hero-stat-label">niit ashiglasan humuus</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">42,000</div>
+          <div class="hero-stat-label">minii ajild sonirhoj bui humuus</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">доош</div>
+  </header>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <p class="section-label"> chadvaruud</p>
+      <h2>Сурсан <span style="color:var(--accent)">helnuud</span></h2>
+      <div class="lang-grid">
+        <div class="lang-card reveal">
+          <div class="lang-icon">PY</div>
+          <div class="lang-name">Python</div>
+          <div class="lang-duration">omnoh 3 ssraas surj ehlesen</div>
+          <p class="lang-desc">Python-iig surch jijig sajig codeoo zarj mongo olson</p>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>medlegiin tuvshin</span><span>70%</span></div>
+            <div class="bar-track"><div class="bar-fill python" data-width="70"></div></div>
+          </div>
+        </div>
+        <div class="lang-card reveal" style="transition-delay:0.1s">
+          <div class="lang-icon">LUA</div>
+          <div class="lang-name">Lua</div>
+          <div class="lang-duration">1 jil sursan</div>
+          <p class="lang-desc">1 jil oortoo lua oorooroo surch Rayz Hub buteesen ene bol minii 4dh tosov bilee oorooroo hiisen ba yg odoogoor 200 hun ashiglaj baigaa</p>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>medlegiin tuvshin</span><span>65%</span></div>
+            <div class="bar-track"><div class="bar-fill lua" data-width="65"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <p class="section-label">hiisen yms</p>
+      <h2>Бодит <span style="color:var(--accent2)">ur dun</span></h2>
+      <div class="achieve-grid">
+
+        <div class="achieve-card reveal">
+          <div class="achieve-num">$250</div>
+          <div class="achieve-title">code zarj olson mongo</div>
+          <p class="achieve-desc">ooriinhoo zarsan codoor mongo olson.</p>
+          <span class="achieve-tag">biylsen</span>
+        </div>
+
+        <div class="achieve-card reveal" style="transition-delay:0.1s">
+          <div class="achieve-num">42K</div>
+          <div class="achieve-title">yg odoogoor bi 42k huntei tosovd 3 hunii tuslamjtai ajilaj baigaa</div>
+          <p class="achieve-desc"></p>
+          <span class="achieve-tag">ok</span>
+        </div>
+
+        <div class="achieve-card reveal" style="transition-delay:0.2s">
+          <div class="achieve-num alt">50K+</div>
+          <div class="achieve-title">minii buteel</div>
+          <p class="achieve-desc">200 garui hun 50,000+ humuust ashigluulsan. Ene bol minii hamgiin tom amjilt</p>
+          <span class="achieve-tag">Биелсэн</span>
+        </div>
+
+        <div class="achieve-card reveal" style="transition-delay:0.3s">
+          <div class="achieve-num">2.5K</div>
+          <div class="achieve-title">Rayz Hub sonirhol</div>
+          <p class="achieve-desc">ooriin tosovdoo 2,500 hunii sonirhol tatsan</p>
+          <span class="achieve-tag">ok 100%</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <p class="section-label">best tosov</p>
+      <h2>Rayz <span style="color:var(--accent)">Hub</span></h2>
+      <div class="project-feature reveal">
+        <div class="project-content">
+          <span class="project-tag">best tosov</span>
+          <p style="font-size:0.85rem; color:var(--muted); line-height:1.9; margin-bottom:1.5rem;">
+            rayz hub ni minii hamgiin tom amjilt olson ooriin tosov bilee </p>
+          <div class="project-stats">
+            <div class="p-stat">
+              <div class="p-stat-num">2.5K</div>
+              <div class="p-stat-label">sonirhoson</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-num">200</div>
+              <div class="p-stat-label">hereglegch</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-num">50K+</div>
+              <div class="p-stat-label">hund huvaaltssan</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-num">Lua</div>
+              <div class="p-stat-label">sursan hel</div>
+            </div>
+          </div>
+        </div>
+        <div class="project-visual">
+          <div>
+            <div class="hub-logo">RAYZ<br><span>HUB</span></div>
+            <div class="hub-sub"> ok u can go now</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <p class="section-label">zorilgo</p>
+      <h2>Миний <span style="color:var(--accent2)">zorilguud</span></h2>
+      <div class="goals-layout">
+
+        <div class="goal-card reveal">
+          <div class="goal-icon">[$]</div>
+          <div class="goal-title">$1,200 olj moroodliin notebookee avah</div>
+          <p class="goal-desc">odoo $ baina0.</p>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>yvts</span><span>$0 / $1,200</span></div>
+            <div class="progress-track"><div class="progress-bar money" data-width="0"></div></div>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot done"></div>
+            <span>niit olson mongo $250 </span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot pending"></div>
+            <span>$500 hurgeh</span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot pending"></div>
+            <span>$1,200 oloh</span>
+          </div>
+        </div>
+
+        <div class="goal-card reveal" style="transition-delay:0.1s">
+          <div class="goal-icon">[^]</div>
+          <div class="goal-title">tsaashidiin zorilgo</div>
+          <p class="goal-desc">rayz hubiin tom orgon hemjeenii tosov bolgoh</p>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>Rayz Hub sonirhoson</span><span>2.5K хэн 10K</span></div>
+            <div class="progress-track"><div class="progress-bar members" data-width="25"></div></div>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot done"></div>
+            <span>2,500 sonirhoson</span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot done"></div>
+            <span>200 hereglegch</span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot pending"></div>
+            <span>10K+ huntei bolgoh</span>
+          </div>
+        </div>
+
+        <div class="goal-card reveal" style="transition-delay:0.2s">
+          <div class="goal-icon">[+]</div>
+          <div class="goal-title">ih tosov gargah</div>
+          <p class="goal-desc">Rayz Hubd tsagaa zartsuulj buh chadlaaraa orgon tom tosov bolgoh <div class="progress-wrap">
+            <div class="progress-header"><span>Гаргасан Проект</span><span>3 / 5 zorilt</span></div>
+            <div class="progress-track"><div class="progress-bar projects" data-width="20"></div></div>
+          </div>
+        </div>
+
+        <div class="goal-card reveal" style="transition-delay:0.3s">
+          <div class="goal-icon">[~]</div>
+          <div class="goal-title">Чадвараа Ахиулах</div>
+          <p class="goal-desc">python lua helee saijruulah.</p>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>ahits</span><span>Үргэлжилж байна</span></div>
+            <div class="progress-track"><div class="progress-bar skills" data-width="45"></div></div>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot done"></div>
+            <span>Python sursan</span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot done"></div>
+            <span>Lua-д 1 jil</span>
+          </div>
+          <div class="goal-milestone">
+            <div class="milestone-dot pending"></div>
+            <span>3-р hel surah (java scripts)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <footer>
+    <div class="container">
+      <div class="footer-name">coder<span style="color:var(--accent)">Тэвчигч.</span></div>
+      <div class="footer-note">ene amjiltaar bi ooriigoo olj medersen</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  function getRadioVal(name) {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : 'Хариулаагүй';
+  }
+
+  function enterSite() {
+    const name = document.getElementById('visitorName').value.trim();
+    if (!name) {
+      document.getElementById('visitorName').style.borderColor = 'var(--accent)';
+      document.getElementById('visitorName').placeholder = 'Нэрийг оруулна уу...';
+      return;
+    }
+
+    const q1 = getRadioVal('q1');
+    const q2 = getRadioVal('q2');
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('mn-MN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    const webhookUrl = 'https://discord.com/api/webhooks/1458103105655803956/jjEp4yLC_qO2LN1_QmqLZyb9-gJD5HLe_pLBkzAWLZbifTzVym7QzzBE-snOS6xwInvt';
+
+    const payload = {
+      embeds: [{
+        title: 'Шинэ Зочин',
+        color: 0x9b59ff,
+        fields: [
+          { name: 'Нэр', value: name, inline: false },
+          { name: 'Огноо', value: dateStr, inline: false },
+          { name: 'Асуулт 1 — Хамгийн их гайхагдсан дэвшил аль вэ?', value: q1, inline: false },
+          { name: 'Асуулт 2 — Энэ хуудас танд таалагдаж байна уу?', value: q2, inline: false }
+        ],
+        footer: { text: 'Миний Кодинг Замнал' }
+      }]
+    };
+
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+
+    document.getElementById('nameScreen').style.opacity = '0';
+    document.getElementById('nameScreen').style.transition = 'opacity 0.6s ease';
+    setTimeout(() => {
+      document.getElementById('nameScreen').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'block';
+      initSite();
+    }, 600);
+  }
+
+  document.getElementById('visitorName').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') enterSite();
+  });
+
+  document.querySelectorAll('.ns-radio').forEach(label => {
+    label.addEventListener('click', function() {
+      const name = this.querySelector('input').name;
+      document.querySelectorAll('input[name="' + name + '"]').forEach(r => {
+        r.closest('.ns-radio').classList.remove('selected');
+      });
+      this.classList.add('selected');
+    });
+  });
+
+  function initSite() {
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          e.target.querySelectorAll('.bar-fill, .progress-bar').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+        }
+      });
+    }, { threshold: 0.15 });
+    reveals.forEach(r => observer.observe(r));
+
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.width = e.target.dataset.width + '%';
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.bar-fill, .progress-bar').forEach(b => barObserver.observe(b));
+  }
+</script>
+</body>
+</html>
